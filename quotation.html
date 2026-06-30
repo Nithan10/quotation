@@ -1,0 +1,2589 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solar Quotation Generator | Sunrider Solar</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #EC8D28;
+      --secondary: #F5C85A;
+      --bg-dark: #2D2D2D;
+      --bg-card: #3D3D3D;
+      --bg-deep: #1A1A1A;
+      --muted: #A1A1A1;
+      --white: #FFFFFF;
+      --grad: linear-gradient(135deg, #EC8D28, #F5C85A);
+      --fh: 'Montserrat', sans-serif;
+      --fb: 'Poppins', sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--white);
+      font-family: var(--fb);
+    }
+
+    /* ── TOOL HEADER ── */
+    .tool-bar {
+      background: var(--bg-deep);
+      border-bottom: 2px solid var(--primary);
+      padding: 13px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 99;
+    }
+
+    .tool-bar img {
+      height: 34px;
+    }
+
+    .tool-bar h1 {
+      font-family: var(--fh);
+      font-size: .95rem;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .btn-pdf {
+      background: var(--grad);
+      color: var(--bg-deep);
+      border: none;
+      padding: 8px 20px;
+      border-radius: 7px;
+      font-family: var(--fh);
+      font-weight: 700;
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-pdf:hover {
+      opacity: .88;
+    }
+
+    /* ── FORM PANEL ── */
+    .fp {
+      max-width: 980px;
+      margin: 26px auto;
+      padding: 0 18px;
+    }
+
+    .fc {
+      background: var(--bg-card);
+      border-radius: 11px;
+      padding: 20px 22px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(236, 141, 40, .14);
+    }
+
+    .fc-title {
+      font-family: var(--fh);
+      font-size: .69rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      margin-bottom: 13px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .fg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+
+    .fg {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .fg label {
+      font-size: .67rem;
+      color: var(--muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .fg input,
+    .fg select,
+    .fg textarea {
+      background: var(--bg-dark);
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 7px;
+      color: var(--white);
+      padding: 8px 12px;
+      font-family: var(--fb);
+      font-size: .8rem;
+      transition: border-color .2s;
+    }
+
+    .fg input:focus,
+    .fg select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .fg select option {
+      background: var(--bg-dark);
+    }
+
+    /* BOM editable grid */
+    .bom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0;
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .bom-hd {
+      background: rgba(236, 141, 40, .15);
+      color: var(--secondary);
+      font-family: var(--fh);
+      font-size: .66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      padding: 7px 10px;
+    }
+
+    .bom-cell {
+      padding: 4px 6px;
+      border-top: 1px solid rgba(255, 255, 255, .06);
+    }
+
+    .bom-cell input {
+      background: var(--bg-dark);
+      border: 1px solid rgba(255, 255, 255, .07);
+      border-radius: 5px;
+      color: var(--white);
+      padding: 5px 9px;
+      font-family: var(--fb);
+      font-size: .76rem;
+      width: 100%;
+    }
+
+    .bom-cell input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .price-note {
+      font-size: .68rem;
+      color: var(--muted);
+      margin-top: 9px;
+    }
+
+    .price-note i {
+      color: var(--primary);
+    }
+
+    /* ── QUOTATION DOCUMENT ── */
+    #qdoc {
+      max-width: 980px;
+      margin: 26px auto 60px;
+      padding: 0 18px;
+    }
+
+    .qpaper {
+      background: #fff;
+      color: #1a1a1a;
+      border-radius: 11px;
+      overflow: hidden;
+      box-shadow: 0 20px 56px rgba(0, 0, 0, .55);
+    }
+
+    /* Doc header */
+    .dh {
+      background: #1a1a1a;
+      padding: 24px 34px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .dh-logo img {
+      height: 42px;
+    }
+
+    .dh-co {
+      font-size: .7rem;
+      color: #777;
+      margin-top: 7px;
+      line-height: 1.75;
+    }
+
+    .dh-co strong {
+      color: #EC8D28;
+    }
+
+    .dh-right {
+      text-align: right;
+    }
+
+    .dh-title {
+      font-family: var(--fh);
+      font-size: 2rem;
+      font-weight: 800;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+    }
+
+    .dh-meta div {
+      font-size: .71rem;
+      color: #777;
+      display: flex;
+      gap: 7px;
+      justify-content: flex-end;
+      margin-top: 3px;
+    }
+
+    .dh-meta span {
+      color: #F5C85A;
+      font-weight: 600;
+    }
+
+    .stripe {
+      height: 4px;
+      background: linear-gradient(90deg, #EC8D28, #F5C85A, #EC8D28);
+    }
+
+    /* Doc body */
+    .db {
+      padding: 28px 34px;
+    }
+
+    .sec-lbl {
+      font-family: var(--fh);
+      font-size: .68rem;
+      font-weight: 700;
+      color: #EC8D28;
+      text-transform: uppercase;
+      letter-spacing: .13em;
+      margin: 22px 0 9px;
+      padding-bottom: 5px;
+      border-bottom: 1.5px solid #F0E0C8;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sec-lbl:first-child {
+      margin-top: 0;
+    }
+
+    /* Who we are */
+    .who-text {
+      font-size: .8rem;
+      color: #333;
+      line-height: 1.7;
+      margin-bottom: 12px;
+    }
+
+    .shield-title {
+      font-family: var(--fh);
+      font-size: .74rem;
+      font-weight: 700;
+      color: #EC8D28;
+      margin-bottom: 7px;
+    }
+
+    .shield-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .shield-list li {
+      font-size: .78rem;
+      color: #333;
+      padding: 2px 0 2px 16px;
+      position: relative;
+    }
+
+    .shield-list li::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      color: #EC8D28;
+      font-weight: 700;
+    }
+
+    /* Customer info table */
+    .cust-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .8rem;
+    }
+
+    .cust-table td {
+      padding: 7px 11px;
+      border: 1px solid #DDD;
+    }
+
+    .cust-table td.lbl {
+      background: #F5F5F5;
+      font-weight: 700;
+      color: #1a1a1a;
+      font-family: var(--fh);
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      width: 14%;
+    }
+
+    .cust-table td.val {
+      color: #333;
+      width: 22%;
+    }
+
+    /* BOM table */
+    .bom-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .79rem;
+    }
+
+    .bom-table thead tr {
+      background: #1a1a1a;
+    }
+
+    .bom-table thead th {
+      font-family: var(--fh);
+      font-size: .67rem;
+      font-weight: 700;
+      color: #F5C85A;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      padding: 9px 12px;
+      text-align: left;
+    }
+
+    .bom-table tbody tr:nth-child(even) {
+      background: #F8F8F8;
+    }
+
+    .bom-table tbody td {
+      padding: 9px 12px;
+      color: #333;
+      border-bottom: 1px solid #EBEBEB;
+      vertical-align: top;
+      line-height: 1.55;
+    }
+
+    .bom-table tbody td:first-child {
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+
+    /* Cable quantity note + table in document */
+    .cable-note {
+      font-size: .76rem;
+      color: #555;
+      margin: 10px 0 7px;
+      line-height: 1.55;
+    }
+
+    .cable-tbl {
+      border-collapse: collapse;
+    }
+
+    .cable-tbl th {
+      background: #1a1a1a;
+      color: #F5C85A;
+      font-family: var(--fh);
+      font-size: .67rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      padding: 8px 22px;
+      text-align: center;
+    }
+
+    .cable-tbl td {
+      padding: 9px 22px;
+      text-align: center;
+      font-weight: 700;
+      font-size: .85rem;
+      color: #1a1a1a;
+      border: 1px solid #E0E0E0;
+    }
+
+    /* Cable quantity presets in form panel */
+    .cable-preset-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .76rem;
+    }
+
+    .cable-preset-tbl th {
+      background: rgba(236, 141, 40, .15);
+      color: var(--secondary);
+      font-family: var(--fh);
+      font-size: .64rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      padding: 7px 10px;
+      text-align: left;
+    }
+
+    .cable-preset-tbl td {
+      padding: 6px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, .06);
+      color: #ccc;
+      vertical-align: middle;
+    }
+
+    .cable-preset-tbl tr.active-kw td {
+      background: rgba(236, 141, 40, .12);
+    }
+
+    .cable-preset-tbl tr.active-kw td:first-child {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .cable-preset-tbl td input {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(255, 255, 255, .12);
+      color: var(--white);
+      width: 65px;
+      padding: 2px 4px;
+      font-family: var(--fb);
+      font-size: .76rem;
+      outline: none;
+    }
+
+    .cable-preset-tbl td input:focus {
+      border-bottom-color: var(--primary);
+    }
+
+    /* Investment table */
+    .inv-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .8rem;
+    }
+
+    .inv-table thead tr {
+      background: #1a1a1a;
+    }
+
+    .inv-table thead th {
+      font-family: var(--fh);
+      font-size: .67rem;
+      font-weight: 700;
+      color: #F5C85A;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      padding: 9px 12px;
+      text-align: left;
+    }
+
+    .inv-table thead th:last-child {
+      text-align: right;
+    }
+
+    .inv-table tbody td {
+      padding: 9px 12px;
+      color: #333;
+      border-bottom: 1px solid #EBEBEB;
+    }
+
+    .inv-table tbody td:last-child {
+      text-align: right;
+      font-weight: 500;
+    }
+
+    .inv-table .row-basic td {
+      background: #F0F0F0;
+      font-weight: 700;
+      color: #1a1a1a;
+      border-top: 1.5px solid #CCC;
+    }
+
+    .inv-table .row-total td {
+      background: #1a1a1a;
+      color: #F5C85A;
+      font-family: var(--fh);
+      font-weight: 700;
+      font-size: .9rem;
+      padding: 11px 12px;
+      border: none;
+    }
+
+    .inv-table .row-dbt td {
+      background: #FFF8EE;
+      color: #B8610A;
+      font-weight: 600;
+      border-top: 1px dashed #EC8D28;
+    }
+
+    .inv-table .row-net td {
+      background: #EC8D28;
+      color: #fff;
+      font-family: var(--fh);
+      font-weight: 700;
+      font-size: .9rem;
+      padding: 11px 12px;
+      border: none;
+    }
+
+    /* Subsidy callout */
+    .subsidy-callout {
+      background: linear-gradient(135deg, #1a1a1a, #2d2d2d);
+      border-left: 4px solid #EC8D28;
+      border-radius: 8px;
+      padding: 13px 18px;
+      margin: 14px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .subsidy-callout i {
+      color: #F5C85A;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .subsidy-callout p {
+      font-size: .78rem;
+      color: #ddd;
+      font-style: italic;
+      line-height: 1.5;
+    }
+
+    .subsidy-callout strong {
+      color: #F5C85A;
+    }
+
+    /* Savings */
+    .savings-list {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px 24px;
+    }
+
+    .savings-list li {
+      font-size: .8rem;
+      color: #333;
+      padding: 3px 0 3px 16px;
+      position: relative;
+    }
+
+    .savings-list li::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      color: #EC8D28;
+      font-weight: 700;
+    }
+
+    .savings-list li strong {
+      color: #1a1a1a;
+    }
+
+    .sav-val {
+      font-size: .8rem;
+      font-weight: 700;
+      color: #EC8D28;
+    }
+
+    /* Warranties */
+    .warranty-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .warranty-list li {
+      font-size: .8rem;
+      color: #333;
+      padding: 3px 0 3px 16px;
+      position: relative;
+    }
+
+    .warranty-list li::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      color: #EC8D28;
+      font-weight: 700;
+    }
+
+    .warranty-list li strong {
+      color: #1a1a1a;
+    }
+
+    .warr-val {
+      font-size: .8rem;
+      color: #333;
+    }
+
+    /* Commercial / Payment */
+    .payment-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .pay-box h5 {
+      font-family: var(--fh);
+      font-size: .69rem;
+      font-weight: 700;
+      color: #EC8D28;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      margin-bottom: 8px;
+    }
+
+    .pay-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .pay-list li {
+      font-size: .78rem;
+      color: #333;
+      padding: 3px 0 3px 14px;
+      position: relative;
+    }
+
+    .pay-list li::before {
+      content: '›';
+      position: absolute;
+      left: 0;
+      color: #EC8D28;
+      font-weight: 700;
+    }
+
+    .bank-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .78rem;
+    }
+
+    .bank-table td {
+      padding: 5px 10px;
+      border: 1px solid #DDD;
+    }
+
+    .bank-table td:first-child {
+      background: #F5F5F5;
+      font-weight: 600;
+      color: #1a1a1a;
+      width: 38%;
+    }
+
+    /* T&C */
+    .tc-list {
+      padding-left: 18px;
+    }
+
+    .tc-list li {
+      font-size: .78rem;
+      color: #444;
+      margin-bottom: 5px;
+      line-height: 1.55;
+    }
+
+    .tc-sub {
+      font-size: .68rem;
+      font-weight: 700;
+      color: #EC8D28;
+      font-family: var(--fh);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin: 13px 0 4px;
+    }
+
+    /* Signature */
+    .sig-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-top: 20px;
+      border-top: 1px solid #EBEBEB;
+      margin-top: 18px;
+    }
+
+    .sig-block {
+      text-align: center;
+    }
+
+    .sig-line {
+      width: 150px;
+      border-bottom: 1px solid #AAA;
+      height: 36px;
+      margin-bottom: 5px;
+    }
+
+    .sig-lbl {
+      font-size: .67rem;
+      color: #999;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+    }
+
+    .tagline {
+      text-align: center;
+      font-family: var(--fh);
+      font-size: .78rem;
+      color: #888;
+      letter-spacing: .06em;
+      margin-top: 4px;
+    }
+
+    /* Doc footer */
+    .df {
+      background: #1a1a1a;
+      padding: 13px 34px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .df p {
+      font-size: .68rem;
+      color: #666;
+    }
+
+    .df strong {
+      color: #EC8D28;
+    }
+
+    .dot {
+      color: #333;
+      margin: 0 6px;
+    }
+
+    /* System diagram */
+    .grid-diagram {
+      width: calc(100% + 68px);
+      margin: 10px -34px 6px;
+      border-radius: 0;
+      display: block;
+    }
+
+    /* Brand logo strip */
+    .brand-logos {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0;
+      padding: 20px 24px;
+      margin-top: 14px;
+      background: #F9F9F9;
+      border-radius: 10px;
+      border: 1px solid #E8E8E8;
+    }
+
+    .brand-logos img {
+      height: 44px;
+      max-width: 120px;
+      object-fit: contain;
+      filter: grayscale(20%);
+      transition: filter .2s;
+    }
+
+    .brand-logos img:hover {
+      filter: grayscale(0%);
+    }
+
+    /* Project Timeline */
+    .tl-wrap {
+      display: flex;
+      gap: 8px;
+      margin: 14px 0 6px;
+      position: relative;
+    }
+
+    .tl-wrap::before {
+      content: '';
+      position: absolute;
+      top: 28px;
+      left: 40px;
+      right: 40px;
+      height: 2px;
+      background: #EC8D28;
+      opacity: .4;
+      z-index: 0;
+    }
+
+    .tl-step {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .tl-badge {
+      background: #1a1a1a;
+      border: 2px solid #EC8D28;
+      border-radius: 8px;
+      padding: 5px 8px;
+      text-align: center;
+      min-width: 56px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .tl-badge .tl-day {
+      display: block;
+      font-size: .5rem;
+      font-weight: 700;
+      color: #888;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .tl-badge .tl-num {
+      display: block;
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: #EC8D28;
+      line-height: 1;
+      font-family: var(--fh);
+    }
+
+    .tl-content {
+      background: #F8F8F8;
+      border-radius: 6px;
+      padding: 8px 10px;
+      width: 100%;
+      margin-top: 8px;
+      border: 1px solid #EBEBEB;
+    }
+
+    .tl-content p {
+      margin: 0;
+      font-size: .68rem;
+      color: #444;
+      padding: 2px 0;
+      border-bottom: 1px dotted #DDD;
+      line-height: 1.5;
+    }
+
+    .tl-content p:last-child {
+      border: none;
+    }
+
+    /* Order process */
+    .op-wrap {
+      margin: 14px 0 6px;
+    }
+
+    .op-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .op-step {
+      border: 1.5px solid #EC8D28;
+      border-radius: 8px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .op-step .op-n {
+      font-size: .58rem;
+      font-weight: 700;
+      color: #EC8D28;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+      font-family: var(--fh);
+    }
+
+    .op-step .op-t {
+      font-size: .72rem;
+      font-weight: 700;
+      color: #1a1a1a;
+      line-height: 1.3;
+      margin-bottom: 2px;
+    }
+
+    .op-step .op-b {
+      font-size: .62rem;
+      color: #888;
+    }
+
+    .op-step.schnell {
+      border-color: #EC8D28;
+      background: #FFFBF5;
+    }
+
+    .op-step.customer {
+      border-color: #2D7DD2;
+      background: #F5FAFF;
+    }
+
+    .op-step.customer .op-n {
+      color: #2D7DD2;
+    }
+
+    .op-step.mnre {
+      border-color: #27AE60;
+      background: #F5FFF8;
+    }
+
+    .op-step.mnre .op-n {
+      color: #27AE60;
+    }
+
+    .op-arrows {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 12.5%;
+      height: 18px;
+      align-items: center;
+    }
+
+    .op-arrows span {
+      color: #EC8D28;
+      font-size: .85rem;
+    }
+
+    .op-down {
+      display: flex;
+      height: 18px;
+      align-items: center;
+      color: #EC8D28;
+      font-size: .85rem;
+    }
+
+    .op-down.right {
+      justify-content: flex-end;
+      padding-right: 12.5%;
+    }
+
+    .op-down.left {
+      justify-content: flex-start;
+      padding-left: 12.5%;
+    }
+
+    /* ── COVER PAGE ── */
+    .cover-page {
+      background: #111;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cover-page-break {
+      display: none;
+    }
+
+    /* decorative radial glow behind headline */
+    .cover-page::before {
+      content: '';
+      position: absolute;
+      top: -80px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, rgba(236, 141, 40, .18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .cover-top {
+      padding: 34px 40px 28px;
+      flex: 0 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cover-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 28px;
+    }
+
+    .cover-logo {
+      height: 50px;
+    }
+
+    .cover-badge {
+      background: rgba(236, 141, 40, .15);
+      border: 1px solid rgba(236, 141, 40, .4);
+      color: var(--primary);
+      font-family: var(--fh);
+      font-size: .7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      padding: 6px 14px;
+      border-radius: 20px;
+    }
+
+    .cover-pre-title {
+      font-family: var(--fh);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--primary);
+      letter-spacing: .04em;
+      margin-bottom: 6px;
+    }
+
+    .cover-headline {
+      font-family: var(--fh);
+      font-size: clamp(2.2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      color: var(--white);
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .cover-headline .hl {
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .cover-sub {
+      font-size: .88rem;
+      color: #888;
+      letter-spacing: .04em;
+      margin-bottom: 24px;
+    }
+
+    /* Stats bar */
+    .cover-stats {
+      display: flex;
+      gap: 0;
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 10px;
+      overflow: hidden;
+      width: fit-content;
+    }
+
+    .cover-stat {
+      padding: 11px 22px;
+      border-right: 1px solid rgba(255, 255, 255, .08);
+      text-align: center;
+    }
+
+    .cover-stat:last-child {
+      border-right: none;
+    }
+
+    .cover-stat-val {
+      font-family: var(--fh);
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: block;
+    }
+
+    .cover-stat-lbl {
+      font-size: .67rem;
+      color: #777;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      display: block;
+      margin-top: 1px;
+    }
+
+    /* Hero image strip */
+    .cover-hero {
+      flex: 1;
+      position: relative;
+      min-height: 300px;
+      overflow: hidden;
+    }
+
+    .cover-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 30%;
+      display: block;
+    }
+
+    /* gradient overlay on image */
+    .cover-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom,
+          rgba(17, 17, 17, .6) 0%,
+          rgba(17, 17, 17, .1) 30%,
+          rgba(17, 17, 17, .0) 55%,
+          rgba(17, 17, 17, .75) 100%);
+      z-index: 1;
+    }
+
+    /* "Prepared for" card on hero */
+    .cover-for-card {
+      position: absolute;
+      bottom: 24px;
+      left: 40px;
+      right: 40px;
+      z-index: 2;
+      background: rgba(17, 17, 17, .82);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(236, 141, 40, .35);
+      border-radius: 10px;
+      padding: 16px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .cover-for-pre {
+      font-size: .65rem;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      margin-bottom: 4px;
+    }
+
+    .cover-for-name {
+      font-family: var(--fh);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    .cover-for-addr {
+      font-size: .73rem;
+      color: #999;
+      margin-top: 2px;
+    }
+
+    .cover-for-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .cover-for-tag {
+      font-size: .67rem;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      margin-bottom: 3px;
+    }
+
+    .cover-for-kw {
+      font-family: var(--fh);
+      font-size: 1.6rem;
+      font-weight: 800;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+
+    .cover-for-meta {
+      font-size: .7rem;
+      color: #777;
+      margin-top: 3px;
+    }
+
+    /* Cover bottom bar */
+    .cover-bar {
+      background: linear-gradient(90deg, #EC8D28, #F5C85A, #EC8D28);
+      padding: 12px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .cover-bar span {
+      font-family: var(--fh);
+      font-size: .82rem;
+      font-weight: 700;
+      color: #1a1a1a;
+      letter-spacing: .04em;
+    }
+
+    .cover-bar .cb-divider {
+      color: rgba(26, 26, 26, .4);
+      margin: 0 10px;
+    }
+
+    /* ── Print header/footer (hidden on screen) ── */
+    #print-header {
+      display: none;
+    }
+
+    #print-footer {
+      display: none;
+    }
+
+    /* ── PAGE SETUP ── */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+
+      body {
+        background: white !important;
+      }
+
+      #qdoc {
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+
+      .qpaper {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+      }
+
+      /* Fixed header — repeats top of every page */
+      #print-header {
+        display: flex;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 32pt;
+        z-index: 150;
+        background: #1a1a1a;
+        padding: 0 28px;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1.5px solid rgba(236, 141, 40, .25);
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      #print-header img {
+        height: 20pt;
+      }
+
+      #print-header .ph-right {
+        text-align: right;
+        font-family: 'Montserrat', sans-serif;
+      }
+
+      #print-header .ph-title {
+        display: block;
+        font-size: 8.5pt;
+        font-weight: 800;
+        color: #EC8D28;
+        letter-spacing: .12em;
+      }
+
+      #print-header .ph-no {
+        display: block;
+        font-size: 6.5pt;
+        font-weight: 500;
+        color: #666;
+        margin-top: 1pt;
+      }
+
+      /* Fixed footer — repeats bottom of every page */
+      #print-footer {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 26pt;
+        background: #1a1a1a;
+        padding: 0 34px;
+        justify-content: space-between;
+        align-items: center;
+        font-family: 'Montserrat', sans-serif;
+        font-size: 7pt;
+        font-weight: 600;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      #print-footer .pf-left {
+        color: #EC8D28;
+      }
+
+      #print-footer .pf-right {
+        color: #666;
+      }
+
+      /* Cover page — @page margin:0, so this fills the full sheet; z-index:200 covers fixed header/footer */
+      .cover-page {
+        position: relative;
+        z-index: 200;
+        height: 297mm;
+        overflow: hidden;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        break-after: page;
+        page-break-after: always;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .cover-hero {
+        flex: 1;
+        min-height: 180pt !important;
+        overflow: hidden;
+        display: block !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .cover-hero img {
+        height: 100% !important;
+        width: 100% !important;
+        object-fit: cover !important;
+        display: block !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .cover-page-break {
+        display: none;
+      }
+
+      .dh-logo {
+        display: none !important;
+      }
+
+      .brand-logos {
+        flex-wrap: nowrap !important;
+      }
+
+      .brand-logos img {
+        height: 36pt !important;
+        max-width: 85px !important;
+      }
+
+      /* Doc header block — padding-top pushes text below the fixed header;
+         dark background fills from y=0 seamlessly behind it */
+      .dh {
+        position: relative;
+        z-index: 100;
+        padding-top: 36pt !important;
+        padding-left: 28pt !important;
+        padding-right: 28pt !important;
+      }
+
+      /* Doc body — padding-bottom keeps last content above fixed footer */
+      .db {
+        padding-bottom: 30pt !important;
+        padding-left: 28pt !important;
+        padding-right: 28pt !important;
+      }
+
+      /* T&C section is forced to a new page — pad top so heading clears fixed header */
+      #sec-tc {
+        padding-top: 36pt !important;
+      }
+
+      /* Hide inline footer */
+      .df {
+        display: none !important;
+      }
+
+      .bom-table,
+      .brand-logos {
+        break-before: auto;
+      }
+
+      /* Section labels — padding-top (not margin-top) so clearance is preserved
+         when a heading falls at the top of a new page */
+      .sec-lbl {
+        padding-top: 36pt !important;
+        margin-top: 0 !important;
+        break-after: avoid !important;
+        page-break-after: avoid !important;
+      }
+
+      .sec-lbl:first-child {
+        padding-top: 0 !important;
+      }
+
+      /* SVG diagram */
+      .grid-diagram {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        width: 100% !important;
+        margin: 6pt 0 !important;
+        max-height: 165pt;
+        display: block !important;
+      }
+
+      /* Force T&C onto new page; pricing flows naturally */
+      #sec-pricing {
+        break-before: auto !important;
+        page-break-before: auto !important;
+      }
+
+      #sec-savings,
+      #sec-tc {
+        break-before: page !important;
+        page-break-before: always !important;
+      }
+
+      .payment-grid {
+        page-break-inside: avoid;
+      }
+
+      .op-wrap {
+        margin: 6pt 0 4pt !important;
+      }
+
+      .op-row {
+        gap: 4pt !important;
+      }
+
+      .op-step {
+        padding: 5pt 5pt !important;
+      }
+
+      .op-step .op-n {
+        font-size: 6pt !important;
+        margin-bottom: 2pt !important;
+      }
+
+      .op-step .op-t {
+        font-size: 6.5pt !important;
+      }
+
+      .op-down {
+        height: 10pt !important;
+      }
+
+      .sig-row {
+        margin-top: 10pt !important;
+        break-before: avoid !important;
+        page-break-before: avoid !important;
+      }
+
+      .qpaper {
+        padding-bottom: 0 !important;
+      }
+
+      /* Color preservation */
+      .cover-page::before,
+      .cover-hero::before,
+      .cover-stats,
+      .cover-bar,
+      .cover-for-card,
+      .cover-badge,
+      .dh,
+      .bom-table thead tr,
+      .cable-tbl thead tr,
+      .inv-table thead tr,
+      .inv-table .row-total td,
+      .inv-table .row-dbt td,
+      .inv-table .row-net td,
+      .stripe,
+      .tl-badge,
+      .op-step {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- TOOL HEADER -->
+  <div class="tool-bar no-print">
+    <img src="assets/logo.png" alt="Sunrider Solar">
+    <h1><i class="fas fa-file-invoice-dollar"></i>&nbsp; Quotation Generator</h1>
+    <button class="btn-pdf" onclick="window.print()"><i class="fas fa-print"></i> Print / Save PDF</button>
+  </div>
+
+  <!-- ════════════ FORM PANEL ════════════ -->
+  <div class="fp no-print">
+
+    <!-- Quote Details -->
+    <div class="fc">
+      <div class="fc-title"><i class="fas fa-hashtag"></i> Quote Details</div>
+      <div class="fg-grid">
+        <div class="fg"><label>Quote Number</label><input type="text" id="quoteNo" value="SR-2026-0001"></div>
+        <div class="fg"><label>Date</label><input type="date" id="quoteDate"></div>
+        <div class="fg"><label>Valid Until</label><input type="date" id="quoteValid"></div>
+        <div class="fg"><label>Sales Person</label><input type="text" id="salesPerson" placeholder="Name"></div>
+      </div>
+    </div>
+
+    <!-- Customer -->
+    <div class="fc">
+      <div class="fc-title"><i class="fas fa-user"></i> Customer Information</div>
+      <div class="fg-grid">
+        <div class="fg"><label>Client Name</label><input type="text" id="custName" placeholder="Full Name"></div>
+        <div class="fg"><label>Contact No.</label><input type="tel" id="custPhone" placeholder="+91 XXXXX XXXXX"></div>
+        <div class="fg"><label>Email</label><input type="email" id="custEmail" placeholder="email@domain.com"></div>
+        <div class="fg"><label>Proposed System (kW)</label><input type="number" id="sysKw" value="5" min="1" max="500"
+            step="0.5"></div>
+        <div class="fg" style="grid-column:span 2"><label>Site Address</label><input type="text" id="siteAddr"
+            placeholder="Door No., Street, Area, City – Pincode"></div>
+      </div>
+    </div>
+
+    <!-- BOM -->
+    <div class="fc">
+      <div class="fc-title"><i class="fas fa-solar-panel"></i> System Specifications (BOM) — Edit per project</div>
+      <div class="bom-grid">
+        <div class="bom-hd">Component</div>
+        <div class="bom-hd">Specifications</div>
+        <div class="bom-hd">Quantity &amp; Details</div>
+        <div class="bom-cell"><input type="text" id="b1c" value="Solar Panels"></div>
+        <div class="bom-cell"><input type="text" id="b1s" value="Brand: Waaree / Adani / Premier"></div>
+        <div class="bom-cell"><input type="text" id="b1q" value="540 W (Mono-Perc Half Cut Bifacial) – 4 Nos"></div>
+        <div class="bom-cell"><input type="text" id="b2c" value="On-Grid Inverter"></div>
+        <div class="bom-cell"><input type="text" id="b2s" value="Make: Deye / Solaryaan (Single Phase)"></div>
+        <div class="bom-cell"><input type="text" id="b2q" value="3 kW Capacity – 1 No."></div>
+        <div class="bom-cell"><input type="text" id="b3c" value="Structure"></div>
+        <div class="bom-cell"><input type="text" id="b3s" value="GI/GL with 1.75 ft Civil Work"></div>
+        <div class="bom-cell"><input type="text" id="b3q" value="Leg: 2 sq mm / Rafter &amp; Purlin: 1.6 sq mm (GL)">
+        </div>
+        <div class="bom-cell"><input type="text" id="b4c" value="Cabling"></div>
+        <div class="bom-cell"><input type="text" id="b4s" value="Polycab DC (4 Sq mm) / CRI AC (4 Sq mm)"></div>
+        <div class="bom-cell"><input type="text" id="b4q" value="Earth Cable: Solsquare (16 Sq mm, Al)"></div>
+        <div class="bom-cell"><input type="text" id="b5c" value="Safety"></div>
+        <div class="bom-cell"><input type="text" id="b5s" value="DCDB &amp; ACDB: MNRE Approved Reputed Make"></div>
+        <div class="bom-cell"><input type="text" id="b5q" value="Lightning Arrestor: 1m Multi Spike (1 Nos)"></div>
+      </div>
+    </div>
+
+    <!-- Pricing -->
+    <div class="fc">
+      <div class="fc-title"><i class="fas fa-rupee-sign"></i> Project Pricing</div>
+      <div class="fg-grid">
+        <div class="fg">
+          <label>Solar System Price (₹) <span style="font-size:.62rem;color:var(--muted);">panels +
+              inverter</span></label>
+          <input type="number" id="sysPrice" min="0" step="1000">
+        </div>
+        <div class="fg">
+          <label>Balance of System – BOS (₹) <span style="font-size:.62rem;color:var(--muted);">structure, cabling,
+              safety</span></label>
+          <input type="number" id="bosPrice" min="0" step="1000">
+        </div>
+        <div class="fg">
+          <label>Subsidy (PM Surya Ghar)</label>
+          <select id="applySubsidy">
+            <option value="yes">Apply – Residential</option>
+            <option value="no">Do Not Apply</option>
+          </select>
+        </div>
+        <div class="fg" id="fg-subsidyAmt">
+          <label>Subsidy Amount (₹) <span style="font-size:.62rem;color:var(--muted);">auto-calc,
+              editable</span></label>
+          <input type="number" id="subsidyAmt" min="0" step="1000">
+        </div>
+        <div class="fg">
+          <label>Tariff for savings (₹/kWh)</label>
+          <input type="number" id="tariff" value="8" min="1" max="20" step="0.5">
+        </div>
+      </div>
+      <p class="price-note"><i class="fas fa-info-circle"></i>&nbsp; Prices auto-fill based on kW (₹35,000/kW system +
+        ₹15,000/kW BOS). Edit to override. GST is split: 5% on 70% + 18% on 30% of Basic Cost.</p>
+    </div>
+
+    <!-- Savings & Warranties -->
+    <div class="fc">
+      <div class="fc-title"><i class="fas fa-chart-line"></i> Savings &amp; Warranties</div>
+      <p style="font-size:.67rem;color:var(--muted);margin:0 0 8px;">Savings are auto-calculated. Warranty values are
+        editable.</p>
+      <div class="fg-grid">
+        <div class="fg"><label>Annual Energy Generation</label><input type="text" id="fp-sav-gen" readonly
+            style="background:#f5f5f5;color:#666;cursor:default;"></div>
+        <div class="fg"><label>Annual Savings</label><input type="text" id="fp-sav-save" readonly
+            style="background:#f5f5f5;color:#666;cursor:default;"></div>
+        <div class="fg"><label>Payback Period</label><input type="text" id="fp-sav-payback" readonly
+            style="background:#f5f5f5;color:#666;cursor:default;"></div>
+        <div class="fg"><label>Estimated Lifetime Savings</label><input type="text" id="fp-sav-lifetime" readonly
+            style="background:#f5f5f5;color:#666;cursor:default;"></div>
+        <div class="fg"><label>Panel Output Warranty</label><input type="text" id="fp-warr1" value="30 Years"></div>
+        <div class="fg"><label>Panel Product Warranty</label><input type="text" id="fp-warr2" value="12 Years"></div>
+        <div class="fg"><label>Inverter Warranty</label><input type="text" id="fp-warr3" value="10 Years"></div>
+      </div>
+    </div>
+
+    <!-- Cable Quantities -->
+    <div class="fc">
+      <div class="fc-title"><i class="fas fa-bolt"></i> Cable Quantities by System Size</div>
+      <p style="font-size:.67rem;color:var(--muted);margin:0 0 10px;">Highlighted row auto-matches system kW. Edit any
+        cell to customise.</p>
+      <table class="cable-preset-tbl" id="cablePresetTbl">
+        <thead>
+          <tr>
+            <th>System</th>
+            <th>DC Cable (m)</th>
+            <th>AC Cable (m)</th>
+            <th>LA &amp; Earthing (m)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-kw="1">
+            <td>1 kW</td>
+            <td><input class="cp-dc" value="10" type="number" min="0"></td>
+            <td><input class="cp-ac" value="20" type="number" min="0"></td>
+            <td><input class="cp-la" value="25" type="number" min="0"></td>
+          </tr>
+          <tr data-kw="2">
+            <td>2 kW</td>
+            <td><input class="cp-dc" value="15" type="number" min="0"></td>
+            <td><input class="cp-ac" value="30" type="number" min="0"></td>
+            <td><input class="cp-la" value="40" type="number" min="0"></td>
+          </tr>
+          <tr data-kw="3">
+            <td>3 kW</td>
+            <td><input class="cp-dc" value="20" type="number" min="0"></td>
+            <td><input class="cp-ac" value="40" type="number" min="0"></td>
+            <td><input class="cp-la" value="50" type="number" min="0"></td>
+          </tr>
+          <tr data-kw="5">
+            <td>5 kW</td>
+            <td><input class="cp-dc" value="30" type="number" min="0"></td>
+            <td><input class="cp-ac" value="50" type="number" min="0"></td>
+            <td><input class="cp-la" value="60" type="number" min="0"></td>
+          </tr>
+          <tr data-kw="8">
+            <td>8 kW</td>
+            <td><input class="cp-dc" value="40" type="number" min="0"></td>
+            <td><input class="cp-ac" value="60" type="number" min="0"></td>
+            <td><input class="cp-la" value="80" type="number" min="0"></td>
+          </tr>
+          <tr data-kw="10">
+            <td>10 kW</td>
+            <td><input class="cp-dc" value="50" type="number" min="0"></td>
+            <td><input class="cp-ac" value="70" type="number" min="0"></td>
+            <td><input class="cp-la" value="100" type="number" min="0"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div><!-- /fp -->
+
+  <!-- ════════════ QUOTATION DOCUMENT ════════════ -->
+  <div id="qdoc">
+    <div class="qpaper">
+
+      <!-- ── COVER PAGE (page 1 on print) ── -->
+      <div class="cover-page">
+
+        <div class="cover-top">
+          <div class="cover-top-row">
+            <img src="assets/logo.png" alt="Sunrider Solar" class="cover-logo">
+            <div class="cover-badge"><i class="fas fa-leaf" style="margin-right:5px;"></i>MNRE Empanelled Installer
+            </div>
+          </div>
+          <p class="cover-pre-title">Coimbatore's Trusted</p>
+          <h1 class="cover-headline">Residential<br>Solar <span class="hl">Partner</span></h1>
+          <p class="cover-sub">#BreakFree &nbsp;—&nbsp; Don't Rent Your Power, Own It!</p>
+          <div class="cover-stats">
+            <div class="cover-stat"><span class="cover-stat-val">500+</span><span class="cover-stat-lbl">Happy
+                Customers</span></div>
+            <div class="cover-stat"><span class="cover-stat-val">5000+</span><span class="cover-stat-lbl">kWp
+                Installed</span></div>
+            <div class="cover-stat"><span class="cover-stat-val">15+</span><span class="cover-stat-lbl">Years
+                Experience</span></div>
+            <div class="cover-stat"><span class="cover-stat-val">5 ★</span><span class="cover-stat-lbl">Google
+                Rating</span></div>
+          </div>
+        </div>
+
+        <div class="cover-hero">
+          <img src="assets/hero-home.png" alt="Solar-Powered Smart Home">
+          <div class="cover-for-card">
+            <div>
+              <div class="cover-for-pre">Prepared Exclusively For</div>
+              <div class="cover-for-name" id="cvCustName">—</div>
+              <div class="cover-for-addr" id="cvCustAddr"></div>
+            </div>
+            <div class="cover-for-right">
+              <div class="cover-for-tag">Proposed System</div>
+              <div class="cover-for-kw" id="cvKw">5 kW</div>
+              <div class="cover-for-meta" id="cvMeta"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cover-bar">
+          <span><i class="fas fa-globe" style="margin-right:6px;"></i>www.sunrider.ai</span>
+          <span>A Division of Schnell Energy</span>
+          <span><i class="fas fa-phone" style="margin-right:6px;"></i>1800 570 2324</span>
+        </div>
+
+      </div><!-- /cover-page -->
+
+      <!-- print-only page break between cover and document -->
+      <div class="cover-page-break"></div>
+
+      <!-- Header -->
+      <div class="dh">
+        <div>
+          <div class="dh-logo"><img src="assets/logo.png" alt="Sunrider Solar"></div>
+          <div class="dh-co">
+            <strong>Sunrider Solar</strong> — A Division of Schnell Energy<br>
+            Coimbatore, Tamil Nadu – 641 001 &nbsp;|&nbsp; www.sunrider.ai<br>
+            Toll-Free: 1800 570 2324 &nbsp;|&nbsp; info@sunrider.ai<br>
+            GSTIN: 33AAMCS7385K1ZO &nbsp;|&nbsp; MNRE Empanelled Vendor
+          </div>
+        </div>
+        <div class="dh-right">
+          <div class="dh-title">Quotation</div>
+          <div class="dh-meta">
+            <div>Quote No.&nbsp;<span id="dqNo">SR-2026-0001</span></div>
+            <div>Date&nbsp;<span id="dqDate">—</span></div>
+            <div>Valid Until&nbsp;<span id="dqValid">—</span></div>
+            <div>Sales Person&nbsp;<span id="dqSales">—</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="stripe"></div>
+
+      <!-- Body -->
+      <div class="db">
+
+        <!-- WHO WE ARE -->
+        <div class="sec-lbl"><i class="fas fa-sun"></i> Who We Are</div>
+        <p class="who-text">At Sunrider, we invite you to <strong>#BREAKFREE</strong> — break free from high electricity
+          bills, break free from fossil fuels, and embrace a future powered by clean, sustainable solar energy. As the
+          dedicated residential solar division of Schnell Energy, Sunrider combines over 15 years of industry leadership
+          in the energy sector with cutting-edge technology. We deliver reliable, efficient, and cost-effective solar
+          solutions for homeowners, commercial establishments, and industries.</p>
+        <p class="shield-title">The Sunrider Shield:</p>
+        <ul class="shield-list">
+          <li><strong>Trusted Partner:</strong> Over 15 years of industry leadership.</li>
+          <li><strong>Transparent Pricing:</strong> No hidden charges.</li>
+          <li><strong>Pan India Presence:</strong> Serving customers across India.</li>
+          <li><strong>End-to-End Solar Solutions:</strong> From design to commissioning.</li>
+          <li><strong>Premium Quality:</strong> Exclusive use of Tier-1 Solar panels &amp; Materials.</li>
+          <li><strong>Smart Monitoring:</strong> Unified Mobile App for real-time tracking.</li>
+          <li><strong>100% Subsidy Assistance:</strong> Full support for PM Surya Ghar Yojana.</li>
+          <li><strong>Dedicated Customer Support:</strong> End-to-end post-installation service.</li>
+        </ul>
+
+        <!-- CUSTOMER INFO -->
+        <div class="sec-lbl"><i class="fas fa-user-tie"></i> Customer Information</div>
+        <table class="cust-table">
+          <tr>
+            <td class="lbl">Name</td>
+            <td class="val" id="dName">—</td>
+            <td class="lbl">Quotation No.</td>
+            <td class="val" id="dQNo">SR-2026-0001</td>
+          </tr>
+          <tr>
+            <td class="lbl">Contact No.</td>
+            <td class="val" id="dPhone">—</td>
+            <td class="lbl">Date</td>
+            <td class="val" id="dDate">—</td>
+          </tr>
+          <tr>
+            <td class="lbl">Sales Person</td>
+            <td class="val" id="dSales">—</td>
+            <td class="lbl">Proposed System</td>
+            <td class="val"><strong id="dKw">5 kW</strong></td>
+          </tr>
+          <tr>
+            <td class="lbl">Site Address</td>
+            <td class="val" id="dAddr" colspan="3" style="color:#444;">—</td>
+          </tr>
+        </table>
+
+        <!-- SYSTEM DIAGRAM -->
+        <div class="sec-lbl"><i class="fas fa-network-wired"></i> On-Grid Solar System: How It Works</div>
+        <!-- ON-GRID SOLAR SYSTEM DIAGRAM (inline SVG) -->
+        <svg class="grid-diagram" viewBox="0 0 920 265" xmlns="http://www.w3.org/2000/svg"
+          style="font-family:'Montserrat',Arial,sans-serif; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
+          <defs>
+            <marker id="arO" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto">
+              <polygon points="0 0,7 2.5,0 5" fill="#EC8D28" />
+            </marker>
+            <marker id="arY" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto">
+              <polygon points="0 0,7 2.5,0 5" fill="#F5C85A" />
+            </marker>
+            <marker id="arB" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto">
+              <polygon points="0 0,7 2.5,0 5" fill="#4A90D9" />
+            </marker>
+            <filter id="sg" x="-80%" y="-80%" width="260%" height="260%">
+              <feGaussianBlur stdDeviation="5" result="b" />
+              <feMerge>
+                <feMergeNode in="b" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Background -->
+          <rect width="920" height="265" fill="#0D0D0D" rx="10" />
+
+          <!-- Title bar -->
+          <rect width="920" height="26" fill="#EC8D28" rx="10" />
+          <rect y="16" width="920" height="10" fill="#EC8D28" />
+          <text x="435" y="18" text-anchor="middle" font-size="10.5" font-weight="800" fill="#111"
+            letter-spacing="2">ON-GRID SOLAR SYSTEM — HOW IT WORKS</text>
+
+          <!-- ═══ COMPONENTS: Sun,Panels,DC-Iso,Inverter,AC-Iso,NetMeter,Consumer,Grid  Y=93 ═══ -->
+
+          <!-- ── 1. SUN (cx=54 cy=93) ── -->
+          <circle cx="54" cy="93" r="26" fill="#F5A623" opacity=".4" filter="url(#sg)" />
+          <circle cx="54" cy="93" r="21" fill="#F5C85A" />
+          <circle cx="54" cy="93" r="14" fill="#F5A623" />
+          <g stroke="#F5C85A" stroke-width="2" stroke-linecap="round">
+            <line x1="54" y1="64" x2="54" y2="59" />
+            <line x1="54" y1="122" x2="54" y2="127" />
+            <line x1="25" y1="93" x2="20" y2="93" />
+            <line x1="83" y1="93" x2="88" y2="93" />
+            <line x1="34" y1="73" x2="30" y2="69" />
+            <line x1="74" y1="73" x2="78" y2="69" />
+            <line x1="34" y1="113" x2="30" y2="117" />
+            <line x1="74" y1="113" x2="78" y2="117" />
+          </g>
+          <text x="54" y="143" text-anchor="middle" font-size="7.5" font-weight="700" fill="#F5C85A">SOLAR</text>
+          <text x="54" y="154" text-anchor="middle" font-size="7.5" font-weight="700" fill="#F5C85A">ENERGY</text>
+
+          <!-- Arrow Sun→Panels (DC yellow) -->
+          <line x1="76" y1="93" x2="125" y2="93" stroke="#F5C85A" stroke-width="2" marker-end="url(#arY)" />
+          <text x="101" y="88" text-anchor="middle" font-size="6.5" font-weight="700" fill="#F5C85A">DC</text>
+
+          <!-- ── 2. SOLAR PANELS (box 127,57  72×72) cx=163 ── -->
+          <rect x="127" y="57" width="72" height="72" fill="#18213E" rx="6" stroke="#EC8D28" stroke-width="1.5" />
+          <rect x="133" y="63" width="18" height="13" fill="#1E3A80" stroke="#F5C85A" stroke-width=".7" rx="1" />
+          <rect x="154" y="63" width="18" height="13" fill="#1E3A80" stroke="#F5C85A" stroke-width=".7" rx="1" />
+          <rect x="175" y="63" width="18" height="13" fill="#1E3A80" stroke="#F5C85A" stroke-width=".7" rx="1" />
+          <rect x="133" y="79" width="18" height="13" fill="#1E3A80" stroke="#F5C85A" stroke-width=".7" rx="1" />
+          <rect x="154" y="79" width="18" height="13" fill="#1E3A80" stroke="#F5C85A" stroke-width=".7" rx="1" />
+          <rect x="175" y="79" width="18" height="13" fill="#1E3A80" stroke="#F5C85A" stroke-width=".7" rx="1" />
+          <text x="163" y="108" text-anchor="middle" font-size="6.5" font-weight="600" fill="#F5C85A">DC OUTPUT</text>
+          <text x="139" y="122" text-anchor="middle" font-size="10" fill="#EC8D28">+</text>
+          <text x="187" y="122" text-anchor="middle" font-size="10" fill="#777">−</text>
+          <circle cx="191" cy="66" r="9" fill="#EC8D28" />
+          <text x="191" y="70" text-anchor="middle" font-size="9" font-weight="900" fill="#111">1</text>
+          <text x="163" y="143" text-anchor="middle" font-size="7.5" font-weight="700" fill="#ddd">SOLAR PANELS</text>
+          <!-- Earth symbol ⏚ below Solar Panels (box bottom y=129) -->
+          <line x1="163" y1="129" x2="163" y2="133" stroke="#27AE60" stroke-width="1" />
+          <line x1="156" y1="133" x2="170" y2="133" stroke="#27AE60" stroke-width="1.5" />
+          <line x1="158" y1="136" x2="168" y2="136" stroke="#27AE60" stroke-width="1.5" />
+          <line x1="161" y1="139" x2="165" y2="139" stroke="#27AE60" stroke-width="1.5" />
+
+          <!-- Arrow Panels→Isolator (DC yellow) -->
+          <line x1="200" y1="93" x2="234" y2="93" stroke="#F5C85A" stroke-width="2" marker-end="url(#arY)" />
+          <text x="217" y="88" text-anchor="middle" font-size="6.5" font-weight="700" fill="#F5C85A">DC</text>
+
+          <!-- ── 3. DC ISOLATOR (box 236,57  72×72) cx=272 — CLOSED/ON ── -->
+          <rect x="236" y="57" width="72" height="72" fill="#1C1C2E" rx="6" stroke="#F5C85A" stroke-width="1.5" />
+          <circle cx="272" cy="79" r="11" fill="none" stroke="#F5C85A" stroke-width="1.5" />
+          <circle cx="272" cy="79" r="3" fill="#F5C85A" />
+          <!-- Lever CLOSED: horizontal, connecting both terminals -->
+          <line x1="254" y1="100" x2="290" y2="100" stroke="#F5C85A" stroke-width="2" />
+          <circle cx="254" cy="100" r="3.5" fill="#F5C85A" />
+          <circle cx="290" cy="100" r="3.5" fill="#F5C85A" />
+          <line x1="250" y1="100" x2="236" y2="100" stroke="#F5C85A" stroke-width="1.2" />
+          <line x1="294" y1="100" x2="308" y2="100" stroke="#F5C85A" stroke-width="1.2" />
+          <text x="250" y="117" text-anchor="middle" font-size="6" fill="#444">OFF</text>
+          <text x="294" y="117" text-anchor="middle" font-size="6" fill="#27AE60">ON</text>
+          <circle cx="299" cy="66" r="9" fill="#F5C85A" />
+          <text x="299" y="70" text-anchor="middle" font-size="9" font-weight="900" fill="#111">2</text>
+          <text x="272" y="143" text-anchor="middle" font-size="7.5" font-weight="700" fill="#ddd">DC ISOLATOR</text>
+
+          <!-- Arrow Isolator→Inverter (DC yellow) -->
+          <line x1="309" y1="93" x2="342" y2="93" stroke="#F5C85A" stroke-width="2" marker-end="url(#arY)" />
+          <text x="326" y="88" text-anchor="middle" font-size="6.5" font-weight="700" fill="#F5C85A">DC</text>
+
+          <!-- ── 4. ON-GRID INVERTER (box 345,55  72×76 slightly taller) cx=381 ── -->
+          <rect x="343" y="55" width="76" height="76" fill="#1A1A2E" rx="6" stroke="#EC8D28" stroke-width="2.5" />
+          <path d="M356,93 Q363,76 370,93 Q377,110 384,93 Q391,76 398,93 Q405,110 411,93" fill="none" stroke="#EC8D28"
+            stroke-width="2.5" />
+          <text x="358" y="71" font-size="6.5" font-weight="700" fill="#F5C85A">DC IN</text>
+          <line x1="381" y1="64" x2="381" y2="73" stroke="#444" stroke-width=".8" stroke-dasharray="2,1" />
+          <text x="386" y="71" font-size="6.5" font-weight="700" fill="#EC8D28">AC OUT</text>
+          <circle cx="410" cy="64" r="9" fill="#EC8D28" />
+          <text x="410" y="68" text-anchor="middle" font-size="9" font-weight="900" fill="#111">3</text>
+          <text x="381" y="143" text-anchor="middle" font-size="7.5" font-weight="700" fill="#ddd">ON-GRID</text>
+          <text x="381" y="154" text-anchor="middle" font-size="7.5" font-weight="700" fill="#ddd">INVERTER</text>
+          <!-- Earth symbol ⏚ below Inverter (box bottom y=131) -->
+          <line x1="381" y1="131" x2="381" y2="135" stroke="#27AE60" stroke-width="1" />
+          <line x1="374" y1="135" x2="388" y2="135" stroke="#27AE60" stroke-width="1.5" />
+          <line x1="376" y1="138" x2="386" y2="138" stroke="#27AE60" stroke-width="1.5" />
+          <line x1="379" y1="141" x2="383" y2="141" stroke="#27AE60" stroke-width="1.5" />
+
+          <!-- Arrow Inverter→AC Isolator (AC orange) -->
+          <line x1="420" y1="93" x2="453" y2="93" stroke="#EC8D28" stroke-width="2" marker-end="url(#arO)" />
+          <text x="437" y="88" text-anchor="middle" font-size="6.5" font-weight="700" fill="#EC8D28">AC</text>
+
+          <!-- ── AC ISOLATOR (box 455,57  72×72) cx=491 — CLOSED/ON ── -->
+          <rect x="455" y="57" width="72" height="72" fill="#1C1C2E" rx="6" stroke="#F5C85A" stroke-width="1.5" />
+          <circle cx="491" cy="79" r="11" fill="none" stroke="#F5C85A" stroke-width="1.5" />
+          <circle cx="491" cy="79" r="3" fill="#F5C85A" />
+          <line x1="473" y1="100" x2="509" y2="100" stroke="#F5C85A" stroke-width="2" />
+          <circle cx="473" cy="100" r="3.5" fill="#F5C85A" />
+          <circle cx="509" cy="100" r="3.5" fill="#F5C85A" />
+          <line x1="469" y1="100" x2="455" y2="100" stroke="#F5C85A" stroke-width="1.2" />
+          <line x1="513" y1="100" x2="527" y2="100" stroke="#F5C85A" stroke-width="1.2" />
+          <text x="473" y="117" text-anchor="middle" font-size="6" fill="#444">OFF</text>
+          <text x="509" y="117" text-anchor="middle" font-size="6" fill="#27AE60">ON</text>
+          <circle cx="518" cy="66" r="9" fill="#EC8D28" />
+          <text x="518" y="70" text-anchor="middle" font-size="9" font-weight="900" fill="#111">4</text>
+          <text x="491" y="143" text-anchor="middle" font-size="7.5" font-weight="700" fill="#ddd">AC ISOLATOR</text>
+
+          <!-- Arrow AC Isolator→Net Meter (AC orange) -->
+          <line x1="528" y1="93" x2="562" y2="93" stroke="#EC8D28" stroke-width="2" marker-end="url(#arO)" />
+          <text x="545" y="88" text-anchor="middle" font-size="6.5" font-weight="700" fill="#EC8D28">AC</text>
+
+          <!-- ── 5. BI-DIR NET METER (box 564,57  72×72) cx=600 ── -->
+          <rect x="564" y="57" width="72" height="72" fill="#0F1F0F" rx="6" stroke="#27AE60" stroke-width="1.5" />
+          <circle cx="600" cy="88" r="23" fill="#0A140A" stroke="#27AE60" stroke-width="1.2" />
+          <circle cx="600" cy="88" r="15" fill="none" stroke="#27AE60" stroke-width=".7" stroke-dasharray="2,2" />
+          <line x1="600" y1="88" x2="600" y2="72" stroke="#EC8D28" stroke-width="2" stroke-linecap="round" />
+          <circle cx="600" cy="88" r="2.5" fill="#EC8D28" />
+          <line x1="578" y1="88" x2="574" y2="88" stroke="#27AE60" stroke-width="1" />
+          <line x1="622" y1="88" x2="626" y2="88" stroke="#27AE60" stroke-width="1" />
+          <line x1="600" y1="66" x2="600" y2="62" stroke="#27AE60" stroke-width="1" />
+          <text x="600" y="120" text-anchor="middle" font-size="5.5" letter-spacing=".4" fill="#27AE60">EXPORT ·
+            IMPORT</text>
+          <circle cx="627" cy="66" r="9" fill="#27AE60" />
+          <text x="627" y="70" text-anchor="middle" font-size="9" font-weight="900" fill="#fff">5</text>
+          <text x="600" y="143" text-anchor="middle" font-size="7.5" font-weight="700" fill="#ddd">BI-DIR NET</text>
+          <text x="600" y="154" text-anchor="middle" font-size="7.5" font-weight="700" fill="#ddd">METER</text>
+
+          <!-- Arrow NetMeter→Consumer (AC orange) -->
+          <line x1="637" y1="93" x2="671" y2="93" stroke="#EC8D28" stroke-width="2" marker-end="url(#arO)" />
+          <text x="654" y="88" text-anchor="middle" font-size="6.5" font-weight="700" fill="#EC8D28">AC</text>
+
+          <!-- ── 6. CONSUMER / HOME (box 673,57  72×72) cx=709 ── -->
+          <rect x="673" y="57" width="72" height="72" fill="#1C1C2E" rx="6" stroke="#EC8D28" stroke-width="1.5" />
+          <!-- House icon inside box -->
+          <polygon points="709,64 682,82 736,82" fill="#252540" stroke="#EC8D28" stroke-width="1.2" />
+          <rect x="683" y="79" width="52" height="36" fill="#1A1A30" stroke="#EC8D28" stroke-width=".8" rx="1" />
+          <rect x="700" y="94" width="18" height="21" fill="#0D0D1A" stroke="#EC8D28" stroke-width=".7" rx="1" />
+          <rect x="685" y="82" width="12" height="9" fill="#1E3A5F" stroke="#4A90D9" stroke-width=".5" rx="1" />
+          <rect x="721" y="82" width="12" height="9" fill="#1E3A5F" stroke="#4A90D9" stroke-width=".5" rx="1" />
+          <rect x="685" y="82" width="12" height="9" fill="#F5C85A" fill-opacity=".12" rx="1" />
+          <rect x="721" y="82" width="12" height="9" fill="#F5C85A" fill-opacity=".12" rx="1" />
+          <text x="709" y="143" text-anchor="middle" font-size="7.5" font-weight="700" fill="#ddd">CONSUMER</text>
+          <text x="709" y="154" text-anchor="middle" font-size="7.5" font-weight="700" fill="#ddd">/ HOME</text>
+
+          <!-- ── 7. UTILITY GRID pylon (cx=818 cy=93) ── -->
+          <g transform="translate(855,93)">
+            <line x1="-8" y1="-50" x2="-14" y2="32" stroke="#777" stroke-width="2.5" />
+            <line x1="8" y1="-50" x2="14" y2="32" stroke="#777" stroke-width="2.5" />
+            <line x1="-25" y1="-30" x2="25" y2="-30" stroke="#777" stroke-width="2" />
+            <line x1="-18" y1="-10" x2="18" y2="-10" stroke="#777" stroke-width="1.5" />
+            <line x1="-10" y1="-30" x2="0" y2="-10" stroke="#777" stroke-width="1" />
+            <line x1="10" y1="-30" x2="0" y2="-10" stroke="#777" stroke-width="1" />
+            <line x1="-12" y1="10" x2="0" y2="32" stroke="#777" stroke-width="1" />
+            <line x1="12" y1="10" x2="0" y2="32" stroke="#777" stroke-width="1" />
+            <rect x="-16" y="32" width="32" height="6" fill="#555" rx="2" />
+            <line x1="-25" y1="-30" x2="-46" y2="-24" stroke="#777" stroke-width="1" />
+            <line x1="-18" y1="-10" x2="-46" y2="-5" stroke="#777" stroke-width="1" />
+            <circle cx="-46" cy="-24" r="2.5" fill="#888" />
+            <circle cx="-46" cy="-5" r="2.5" fill="#888" />
+            <text x="0" y="-38" text-anchor="middle" font-size="14" fill="#F5C85A">⚡</text>
+          </g>
+          <text x="855" y="143" text-anchor="middle" font-size="7.5" font-weight="700" fill="#ddd">UTILITY</text>
+          <text x="855" y="154" text-anchor="middle" font-size="7.5" font-weight="700" fill="#ddd">GRID</text>
+
+          <!-- ── EXPORT + IMPORT above component boxes — bracket from NetMeter to Grid ── -->
+          <line x1="631" y1="57" x2="631" y2="36" stroke="#EC8D28" stroke-width="1" stroke-opacity=".55" />
+          <line x1="641" y1="57" x2="641" y2="46" stroke="#4A90D9" stroke-width="1" stroke-opacity=".55" />
+          <line x1="826" y1="36" x2="826" y2="46" stroke="#888" stroke-width="1" stroke-opacity=".4" />
+          <line x1="631" y1="36" x2="826" y2="36" stroke="#EC8D28" stroke-width="1.5" stroke-dasharray="6,3"
+            marker-end="url(#arO)" />
+          <line x1="826" y1="46" x2="641" y2="46" stroke="#4A90D9" stroke-width="1.5" stroke-dasharray="6,3"
+            marker-end="url(#arB)" />
+          <text x="710" y="33" text-anchor="middle" font-size="6.5" font-weight="700" fill="#EC8D28">EXPORT →</text>
+          <text x="710" y="54" text-anchor="middle" font-size="6.5" font-weight="700" fill="#4A90D9">← IMPORT</text>
+
+          <!-- ── DESCRIPTION BAR (5 cols × 174px) ── -->
+          <rect x="0" y="163" width="920" height="102" fill="#141414" />
+          <rect x="0" y="253" width="920" height="12" fill="#141414" rx="10" />
+          <line x1="0" y1="163" x2="920" y2="163" stroke="#EC8D28" stroke-width="1" stroke-opacity=".3" />
+          <line x1="174" y1="170" x2="174" y2="255" stroke="#2A2A2A" stroke-width="1" />
+          <line x1="348" y1="170" x2="348" y2="255" stroke="#2A2A2A" stroke-width="1" />
+          <line x1="522" y1="170" x2="522" y2="255" stroke="#2A2A2A" stroke-width="1" />
+          <line x1="696" y1="170" x2="696" y2="255" stroke="#2A2A2A" stroke-width="1" />
+
+          <!-- Col 1 — Solar Panels -->
+          <circle cx="28" cy="181" r="9" fill="#EC8D28" />
+          <text x="28" y="185" text-anchor="middle" font-size="9" font-weight="900" fill="#111">1</text>
+          <text x="43" y="182" font-size="8" font-weight="700" fill="#F5C85A">Solar Panels</text>
+          <text x="14" y="196" font-size="7" fill="#888">Converts sunlight to DC electricity.</text>
+          <text x="14" y="207" font-size="7" fill="#888">Tier-1 modules, 25-year warranty.</text>
+          <text x="14" y="218" font-size="7" fill="#888">Bifacial technology for max yield.</text>
+
+          <!-- Col 2 — DC Isolator -->
+          <circle cx="202" cy="181" r="9" fill="#F5C85A" />
+          <text x="202" y="185" text-anchor="middle" font-size="9" font-weight="900" fill="#111">2</text>
+          <text x="217" y="182" font-size="8" font-weight="700" fill="#F5C85A">DC Isolator</text>
+          <text x="188" y="196" font-size="7" fill="#888">Safety disconnect between panels</text>
+          <text x="188" y="207" font-size="7" fill="#888">and inverter for maintenance.</text>
+          <text x="188" y="218" font-size="7" fill="#888">MNRE approved, IP65 rated.</text>
+
+          <!-- Col 3 — On-Grid Inverter -->
+          <circle cx="376" cy="181" r="9" fill="#EC8D28" />
+          <text x="376" y="185" text-anchor="middle" font-size="9" font-weight="900" fill="#111">3</text>
+          <text x="391" y="182" font-size="8" font-weight="700" fill="#F5C85A">On-Grid Inverter</text>
+          <text x="362" y="196" font-size="7" fill="#888">Converts DC → AC, synchronizes</text>
+          <text x="362" y="207" font-size="7" fill="#888">with grid. Wi-Fi monitoring,</text>
+          <text x="362" y="218" font-size="7" fill="#888">97%+ efficiency.</text>
+
+          <!-- Col 4 — AC Isolator -->
+          <circle cx="550" cy="181" r="9" fill="#EC8D28" />
+          <text x="550" y="185" text-anchor="middle" font-size="9" font-weight="900" fill="#111">4</text>
+          <text x="565" y="182" font-size="8" font-weight="700" fill="#F5C85A">AC Isolator</text>
+          <text x="536" y="196" font-size="7" fill="#888">Safely isolates AC output for</text>
+          <text x="536" y="207" font-size="7" fill="#888">maintenance. MNRE approved,</text>
+          <text x="536" y="218" font-size="7" fill="#888">IP65 rated. Safe grid disconnect.</text>
+
+          <!-- Col 5 — Bi-Dir Net Meter -->
+          <circle cx="724" cy="181" r="9" fill="#27AE60" />
+          <text x="724" y="185" text-anchor="middle" font-size="9" font-weight="900" fill="#fff">5</text>
+          <text x="739" y="182" font-size="8" font-weight="700" fill="#F5C85A">Bi-Dir Net Meter</text>
+          <text x="710" y="196" font-size="7" fill="#888">Tracks export &amp; import energy.</text>
+          <text x="710" y="207" font-size="7" fill="#888">Excess generation earns credit</text>
+          <text x="710" y="218" font-size="7" fill="#888">via net metering settlement.</text>
+
+          <!-- Legend -->
+          <line x1="14" y1="239" x2="34" y2="239" stroke="#F5C85A" stroke-width="1.5" />
+          <polygon points="33,236 38,239 33,242" fill="#F5C85A" />
+          <text x="42" y="243" font-size="6.5" fill="#F5C85A">DC Flow</text>
+          <line x1="98" y1="239" x2="118" y2="239" stroke="#EC8D28" stroke-width="1.5" />
+          <polygon points="117,236 122,239 117,242" fill="#EC8D28" />
+          <text x="126" y="243" font-size="6.5" fill="#EC8D28">AC Flow</text>
+          <line x1="182" y1="239" x2="202" y2="239" stroke="#EC8D28" stroke-width="1.5" stroke-dasharray="4,2" />
+          <polygon points="201,236 206,239 201,242" fill="#EC8D28" />
+          <text x="210" y="243" font-size="6.5" fill="#EC8D28">Export to Grid</text>
+          <line x1="284" y1="239" x2="302" y2="239" stroke="#4A90D9" stroke-width="1.5" stroke-dasharray="4,2" />
+          <polygon points="283,236 278,239 283,242" fill="#4A90D9" />
+          <text x="310" y="243" font-size="6.5" fill="#4A90D9">Import from Grid</text>
+        </svg>
+
+        <!-- SYSTEM SPECIFICATIONS -->
+        <div class="sec-lbl"><i class="fas fa-list-check"></i> System Specifications (Bill of Materials)</div>
+        <table class="bom-table">
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Specifications</th>
+              <th>Quantity &amp; Details</th>
+            </tr>
+          </thead>
+          <tbody id="dBomBody"></tbody>
+        </table>
+        <p class="cable-note"><i class="fas fa-info-circle" style="color:#EC8D28;margin-right:5px;"></i>The following
+          cable quantities will be issued. Any additional materials beyond the standard BOM will be charged separately.
+        </p>
+        <table class="cable-tbl">
+          <thead>
+            <tr>
+              <th>DC Cable (m)</th>
+              <th>AC Cable (m)</th>
+              <th>LA &amp; Earthing (m)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td id="dCableDc">30</td>
+              <td id="dCableAc">50</td>
+              <td id="dCableLa">60</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- PARTNER BRANDS -->
+        <div class="brand-logos">
+          <img src="assets/logo-waaree.png" alt="Waaree" style="height:70px; max-width:160px;">
+          <img src="assets/logo-adani.png" alt="Adani Solar">
+          <img src="assets/logo-premier.png" alt="Premier Energies">
+          <img src="assets/logo-polycab.png" alt="Polycab">
+          <img src="assets/logo-cri.png" alt="CRI">
+          <img src="assets/logo-solsquare.png" alt="Solsquare">
+        </div>
+
+        <!-- PROJECT PROPOSAL -->
+        <div class="sec-lbl" id="sec-pricing"><i class="fas fa-rupee-sign"></i> Project Proposal &amp; Investment</div>
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th>Price</th>
+            </tr>
+          </thead>
+          <tbody id="dInvBody"></tbody>
+        </table>
+
+        <!-- SAVINGS & PAYBACK -->
+        <div class="sec-lbl" id="sec-savings"><i class="fas fa-chart-line"></i> Savings &amp; Payback Calculator</div>
+        <p style="font-size:.78rem;color:#555;margin-bottom:10px;">Watch your home transform into an energy hub with
+          incredible returns.</p>
+        <ul class="savings-list">
+          <li><strong>System Capacity:</strong> <span id="sav-kw" class="sav-val"></span></li>
+          <li><strong>Annual Energy Generation:</strong> <span id="sav-gen" class="sav-val"></span></li>
+          <li><strong>Average Electricity Tariff:</strong> <span id="sav-tariff" class="sav-val"></span></li>
+          <li><strong>Annual Savings:</strong> <span id="sav-save" class="sav-val"></span></li>
+          <li><strong>Solar System Cost:</strong> <span id="sav-cost" class="sav-val"></span></li>
+          <li><strong>Payback Period:</strong> <span id="sav-payback" class="sav-val"></span></li>
+          <li><strong>System Life:</strong> <span id="sav-life" class="sav-val"></span></li>
+          <li><strong>Estimated Lifetime Savings:</strong> <span id="sav-lifetime" class="sav-val"></span></li>
+        </ul>
+
+        <!-- WARRANTIES -->
+        <div class="sec-lbl"><i class="fas fa-shield-halved"></i> Warranties &amp; Assurances</div>
+        <ul class="warranty-list">
+          <li><strong>Solar Panel Output Warranty:</strong> <span id="warr-panel-out" class="warr-val">30 Years</span>
+          </li>
+          <li><strong>Solar Panel Product Warranty:</strong> <span id="warr-panel-prod" class="warr-val">12 Years</span>
+          </li>
+          <li><strong>Inverter Warranty:</strong> <span id="warr-inv" class="warr-val">10 Years</span></li>
+          <li><strong>Structure Wind Speed Rating:</strong> Withstands up to 150 km/h</li>
+        </ul>
+
+        <!-- COMMERCIAL DETAILS -->
+        <div class="sec-lbl"><i class="fas fa-handshake"></i> Commercial Details &amp; Next Steps</div>
+        <div class="payment-grid">
+          <div class="pay-box">
+            <h5>Payment Milestones</h5>
+            <ul class="pay-list">
+              <li>Booking / Advance: 70% to be paid upfront</li>
+              <li>Delivery: 20% against delivery</li>
+              <li>Commissioning: 10% after commissioning</li>
+            </ul>
+          </div>
+          <div class="pay-box">
+            <h5>Bank Details for Transfer</h5>
+            <table class="bank-table">
+              <tr>
+                <td>Account Name</td>
+                <td>Schnell Energy Equipments Pvt Ltd</td>
+              </tr>
+              <tr>
+                <td>Account Number</td>
+                <td>923030024683671</td>
+              </tr>
+              <tr>
+                <td>IFSC Code</td>
+                <td>UTIB0003587</td>
+              </tr>
+              <tr>
+                <td>Bank Name</td>
+                <td>Axis Bank</td>
+              </tr>
+              <tr>
+                <td>GSTN</td>
+                <td>33AAMCS7385K1ZO</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- T&C -->
+        <div class="sec-lbl" id="sec-tc"><i class="fas fa-file-contract"></i> General Terms &amp; Conditions</div>
+        <ol class="tc-list">
+          <li>Quotation validity is <strong id="dValidDays">7</strong> days from the date of issue.</li>
+          <li>Net meter will be installed by TANGEDCO as per their priority and stock availability.</li>
+          <li>Expected generation per day per kW is 4.5 units based on site conditions.</li>
+          <li>Warranty will not be applicable for physical damage, accidents, fire, and natural calamities.</li>
+          <li>O&amp;M: Applicable as per MNRE – PMSG Norms.</li>
+        </ol>
+        <p class="tc-sub">Sunrider Scope</p>
+        <ol class="tc-list">
+          <li>Supply &amp; installation of the proposed solar system with 3-point earthing.</li>
+          <li>Earth pit digging &amp; civil work up to 1.75 ft depth.</li>
+          <li>EB liaison and subsidy assistance are within our scope.</li>
+        </ol>
+        <p class="tc-sub">Customer Scope</p>
+        <ol class="tc-list">
+          <li>Net meter hardware cost will be under customer scope.</li>
+          <li>Sanction load addition (if required) will be under customer scope.</li>
+          <li>Supply of electricity, A-type ladder, and access to the installation site shall be provided by the
+            customer.</li>
+          <li>2.4 GHz Wi-Fi connectivity for monitoring purposes shall be provided by the customer.</li>
+        </ol>
+
+        <!-- PROJECT TIMELINE -->
+        <div class="sec-lbl"><i class="fas fa-calendar-check"></i> Project Timeline</div>
+        <div class="tl-wrap">
+          <div class="tl-step">
+            <div class="tl-badge"><span class="tl-day">Day</span><span class="tl-num">01</span></div>
+            <div class="tl-content">
+              <p>Order Confirmation</p>
+              <p>Agreement Finalized</p>
+              <p>Project Initiation</p>
+            </div>
+          </div>
+          <div class="tl-step">
+            <div class="tl-badge"><span class="tl-day">Day</span><span class="tl-num">07</span></div>
+            <div class="tl-content">
+              <p>Engineering &amp; Design</p>
+              <p>Procurement of Materials</p>
+              <p>Supply to Site</p>
+            </div>
+          </div>
+          <div class="tl-step">
+            <div class="tl-badge"><span class="tl-day">Day</span><span class="tl-num">10</span></div>
+            <div class="tl-content">
+              <p>Structure Installation</p>
+              <p>Solar Panel Installation</p>
+              <p>Inverter &amp; Electrical</p>
+            </div>
+          </div>
+          <div class="tl-step">
+            <div class="tl-badge"><span class="tl-day">Day</span><span class="tl-num">20</span></div>
+            <div class="tl-content">
+              <p>System Testing &amp; Verification</p>
+              <p>Performance Validation</p>
+              <p>Commissioning &amp; Handover</p>
+            </div>
+          </div>
+        </div>
+        <p style="font-size:.65rem;color:#999;margin-top:4px;">* Timeline is tentative and subject to site conditions.
+        </p>
+
+        <!-- ORDER PROCESS -->
+        <div class="sec-lbl"><i class="fas fa-route"></i> Order &amp; Installation Process</div>
+        <div class="op-wrap">
+          <!-- Row 1: Steps 1–4 -->
+          <div class="op-row">
+            <div class="op-step customer">
+              <div class="op-n">Step 1 · Customer</div>
+              <div class="op-t">Order Confirmation with 70% Advance</div>
+            </div>
+            <div class="op-step schnell">
+              <div class="op-n">Step 2 · Schnell</div>
+              <div class="op-t">Order Acknowledgement</div>
+            </div>
+            <div class="op-step schnell">
+              <div class="op-n">Step 3 · Schnell</div>
+              <div class="op-t">MNRE Registration</div>
+            </div>
+            <div class="op-step schnell">
+              <div class="op-n">Step 4 · Schnell</div>
+              <div class="op-t">Material Dispatch</div>
+            </div>
+          </div>
+          <div class="op-down right"></div>
+          <!-- Row 2: Steps 5–8 -->
+          <div class="op-row">
+            <div class="op-step customer">
+              <div class="op-n">Step 5 · Customer</div>
+              <div class="op-t">20% Payment Release</div>
+            </div>
+            <div class="op-step schnell">
+              <div class="op-n">Step 6 · Schnell</div>
+              <div class="op-t">Installation</div>
+            </div>
+            <div class="op-step schnell">
+              <div class="op-n">Step 7 · Schnell</div>
+              <div class="op-t">MNRE &amp; TANGEDCO Net Meter Application</div>
+            </div>
+            <div class="op-step customer">
+              <div class="op-n">Step 8 · Customer</div>
+              <div class="op-t">Net Meter Payment</div>
+            </div>
+          </div>
+          <div class="op-down left"></div>
+          <!-- Row 3: Steps 9–12 -->
+          <div class="op-row">
+            <div class="op-step schnell">
+              <div class="op-n">Step 9 · Schnell</div>
+              <div class="op-t">Commissioning</div>
+            </div>
+            <div class="op-step customer">
+              <div class="op-n">Step 10 · Customer</div>
+              <div class="op-t">10% Payment Release</div>
+            </div>
+            <div class="op-step schnell">
+              <div class="op-n">Step 11 · Schnell</div>
+              <div class="op-t">Subsidy Request</div>
+            </div>
+            <div class="op-step mnre">
+              <div class="op-n">Step 12 · MNRE</div>
+              <div class="op-t">Subsidy Disbursal</div>
+            </div>
+          </div>
+        </div>
+        <div style="break-inside: avoid; page-break-inside: avoid;">
+          <!-- Legend -->
+          <div style="display:flex;gap:16px;margin-top:8px;flex-wrap:wrap;">
+            <span style="font-size:.65rem;color:#888;"><span style="color:#EC8D28;font-weight:700;">■</span> Schnell Action</span>
+            <span style="font-size:.65rem;color:#888;"><span style="color:#2D7DD2;font-weight:700;">■</span> Customer Action</span>
+            <span style="font-size:.65rem;color:#888;"><span style="color:#27AE60;font-weight:700;">■</span> MNRE / Govt</span>
+          </div>
+          <!-- Signatures -->
+          <div class="sig-row">
+            <div class="sig-block">
+              <div class="sig-line"></div>
+              <div class="sig-lbl">Customer Signature &amp; Date</div>
+            </div>
+            <p class="tagline">Your Path to Clean Energy</p>
+            <div class="sig-block">
+              <div class="sig-line"></div>
+              <div class="sig-lbl">Authorised Signatory</div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /db -->
+
+      <!-- Footer -->
+      <div class="df">
+        <p><strong>Sunrider Solar</strong><span class="dot">•</span>Don't Rent Your Power – Own It!</p>
+        <p>www.sunrider.ai<span class="dot">•</span>1800 570 2324<span class="dot">•</span>#BreakFree</p>
+      </div>
+
+    </div><!-- /qpaper -->
+  </div><!-- /qdoc -->
+
+  <!-- Fixed header: position:fixed in @media print repeats on every printed page -->
+  <div id="print-header">
+    <img src="assets/logo.png" alt="Sunrider Solar">
+    <div class="ph-right">
+      <span class="ph-title">QUOTATION</span>
+      <span class="ph-no" id="phQuoteNo">SR-2026-0001</span>
+    </div>
+  </div>
+
+  <!-- Fixed footer: position:fixed in @media print repeats on every printed page -->
+  <div id="print-footer">
+    <span class="pf-left"><strong>Sunrider Solar</strong> &nbsp;·&nbsp; Don't Rent Your Power – Own It!</span>
+    <span class="pf-right">www.sunrider.ai &nbsp;·&nbsp; 1800 570 2324 &nbsp;·&nbsp; #BreakFree</span>
+  </div>
+
+  <script>
+    const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
+    function fmtDate(s) {
+      if (!s) return '—';
+      return new Date(s + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    /* Cable quantity preset — find closest kW row */
+    function getActiveCableRow(kw) {
+      const rows = document.querySelectorAll('#cablePresetTbl tbody tr');
+      let best = rows[0], bestDiff = Infinity;
+      rows.forEach(r => {
+        const diff = Math.abs(parseFloat(r.dataset.kw) - kw);
+        if (diff < bestDiff) { bestDiff = diff; best = r; }
+      });
+      return best;
+    }
+
+    /* PM Surya Ghar Yojana subsidy */
+    function calcSubsidy(kw) {
+      if (kw <= 2) return 30000 * kw;
+      if (kw <= 3) return 60000 + 18000 * (kw - 2);
+      return 78000;
+    }
+
+    /* Default prices (₹/kW) */
+    const DEFAULT_SYS_PER_KW = 35000;
+    const DEFAULT_BOS_PER_KW = 15000;
+
+    function autoFillPrices() {
+      const kw = parseFloat(document.getElementById('sysKw').value) || 5;
+      const spEl = document.getElementById('sysPrice');
+      const bpEl = document.getElementById('bosPrice');
+      const subEl = document.getElementById('subsidyAmt');
+      if (!spEl.dataset.manual) spEl.value = Math.round(DEFAULT_SYS_PER_KW * kw);
+      if (!bpEl.dataset.manual) bpEl.value = Math.round(DEFAULT_BOS_PER_KW * kw);
+      const doSub = document.getElementById('applySubsidy').value === 'yes';
+      document.getElementById('fg-subsidyAmt').style.display = doSub ? '' : 'none';
+      if (doSub && !subEl.dataset.manual) subEl.value = calcSubsidy(kw);
+      if (!doSub) subEl.value = '';
+    }
+    document.getElementById('applySubsidy').addEventListener('change', function () {
+      const subEl = document.getElementById('subsidyAmt');
+      delete subEl.dataset.manual;
+      render();
+    });
+    document.getElementById('subsidyAmt').addEventListener('input', function () {
+      this.dataset.manual = '1';
+      render();
+    });
+    document.getElementById('sysPrice').addEventListener('input', function () { this.dataset.manual = '1'; render(); });
+    document.getElementById('bosPrice').addEventListener('input', function () { this.dataset.manual = '1'; render(); });
+
+    function render() {
+      const kw = parseFloat(document.getElementById('sysKw').value) || 5;
+      const custName = document.getElementById('custName').value || '—';
+      const custPh = document.getElementById('custPhone').value || '—';
+      const custEm = document.getElementById('custEmail').value;
+      const addr = document.getElementById('siteAddr').value || '—';
+      const qNo = document.getElementById('quoteNo').value || 'SR-2026-0001';
+      const qDate = document.getElementById('quoteDate').value;
+      const qValid = document.getElementById('quoteValid').value;
+      const sales = document.getElementById('salesPerson').value || '—';
+      const tariff = parseFloat(document.getElementById('tariff').value) || 8;
+      const doSub = document.getElementById('applySubsidy').value === 'yes';
+
+      autoFillPrices();
+      const sysPrice = parseFloat(document.getElementById('sysPrice').value) || 0;
+      const bosPrice = parseFloat(document.getElementById('bosPrice').value) || 0;
+      const basic = sysPrice + bosPrice;
+      const gst5 = basic * 0.70 * 0.05;
+      const gst18 = basic * 0.30 * 0.18;
+      const total = basic + gst5 + gst18;
+      const subAmt = doSub ? (parseFloat(document.getElementById('subsidyAmt').value) || 0) : 0;
+      const netPay = total - subAmt;
+
+      /* Cover page */
+      document.getElementById('cvCustName').textContent = custName === '—' ? 'Valued Customer' : custName;
+      document.getElementById('cvCustAddr').textContent = addr !== '—' ? addr : '';
+      document.getElementById('cvKw').textContent = kw + ' kW';
+      document.getElementById('cvMeta').textContent = 'Quote ' + qNo + (qDate ? '  |  ' + fmtDate(qDate) : '');
+
+      /* Meta */
+      document.getElementById('phQuoteNo').textContent = qNo;
+      document.getElementById('dqNo').textContent = qNo;
+      document.getElementById('dqDate').textContent = fmtDate(qDate);
+      document.getElementById('dqValid').textContent = fmtDate(qValid);
+      document.getElementById('dqSales').textContent = sales;
+
+      if (qDate && qValid) {
+        const days = Math.round((new Date(qValid) - new Date(qDate)) / 86400000);
+        document.getElementById('dValidDays').textContent = days > 0 ? days : 7;
+      }
+
+      /* Customer info table */
+      document.getElementById('dQNo').textContent = qNo;
+      document.getElementById('dName').textContent = custName;
+      document.getElementById('dPhone').textContent = custPh + (custEm ? ' | ' + custEm : '');
+      document.getElementById('dDate').textContent = fmtDate(qDate);
+      document.getElementById('dSales').textContent = sales;
+      document.getElementById('dKw').textContent = kw + ' kW';
+      document.getElementById('dAddr').textContent = addr;
+
+      /* BOM table */
+      const bRows = [[1, 2, 3], [4, 5, 6], [7, 8, 9], [10, 11, 12], [13, 14, 15]].map(([a, b, c], i) => {
+        const n = i + 1;
+        return [
+          document.getElementById('b' + n + 'c').value,
+          document.getElementById('b' + n + 's').value,
+          document.getElementById('b' + n + 'q').value,
+        ];
+      });
+      document.getElementById('dBomBody').innerHTML = bRows.map(r =>
+        `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`
+      ).join('');
+
+      /* Cable quantities */
+      const cRow = getActiveCableRow(kw);
+      document.querySelectorAll('#cablePresetTbl tbody tr').forEach(r => r.classList.remove('active-kw'));
+      cRow.classList.add('active-kw');
+      document.getElementById('dCableDc').textContent = cRow.querySelector('.cp-dc').value || '—';
+      document.getElementById('dCableAc').textContent = cRow.querySelector('.cp-ac').value || '—';
+      document.getElementById('dCableLa').textContent = cRow.querySelector('.cp-la').value || '—';
+
+      /* Investment table */
+      const dbtRows = subAmt > 0 ? `
+       <tr class="row-dbt"><td>Central Govt Direct Benefit Transfer (DBT)<br><small style="color:#B8610A;">PM Surya Ghar Yojana – credited to beneficiary's bank account</small></td><td>− ${inr(subAmt)}</td></tr>
+       <tr class="row-net"><td><strong>Net Amount Payable</strong></td><td><strong>${inr(netPay)}</strong></td></tr>` : '';
+      document.getElementById('dInvBody').innerHTML =
+        `<tr><td>Solar Power On-Grid Generating System<br><small style="color:#777;">(Panels, Inverter &amp; associated equipment)</small></td><td>${inr(sysPrice)}</td></tr>
+       <tr><td>Balance Of System<br><small style="color:#777;">(Structure, Cabling, Safety, Monitoring &amp; Installation)</small></td><td>${inr(bosPrice)}</td></tr>
+       <tr class="row-basic"><td><strong>Basic Cost</strong></td><td><strong>${inr(basic)}</strong></td></tr>
+       <tr><td>GST 5% (on 70% of Project Cost – Equipment)</td><td>${inr(gst5)}</td></tr>
+       <tr><td>GST 18% (on 30% of Project Cost – Services)</td><td>${inr(gst18)}</td></tr>
+       <tr class="row-total"><td><strong>Total Project Cost</strong></td><td><strong>${inr(total)}</strong></td></tr>${dbtRows}`;
+
+      /* Savings */
+      const annGen = kw * 4.5 * 365;
+      const annSave = annGen * tariff;
+      const payback = netPay / annSave;
+      const lifeSav = annSave * 25;
+
+      const genStr = `${Math.round(annGen).toLocaleString('en-IN')} Units`;
+      const saveStr = inr(annSave);
+      const paybackStr = `${payback.toFixed(1)} Years`;
+      const lifetimeStr = `${(lifeSav / 100000).toFixed(1)} Lakhs`;
+
+      document.getElementById('sav-kw').textContent = `${kw} kW`;
+      document.getElementById('sav-gen').textContent = genStr;
+      document.getElementById('sav-tariff').textContent = `${inr(tariff)} / Unit`;
+      document.getElementById('sav-save').textContent = saveStr;
+      document.getElementById('sav-cost').textContent = inr(netPay > 0 ? netPay : total);
+      document.getElementById('sav-payback').textContent = paybackStr;
+      document.getElementById('sav-life').textContent = '25 Years';
+      document.getElementById('sav-lifetime').textContent = lifetimeStr;
+
+      // Sync calculated values to form panel display
+      document.getElementById('fp-sav-gen').value = genStr;
+      document.getElementById('fp-sav-save').value = saveStr;
+      document.getElementById('fp-sav-payback').value = paybackStr;
+      document.getElementById('fp-sav-lifetime').value = lifetimeStr;
+
+      // Sync warranty values from form panel to document
+      document.getElementById('warr-panel-out').textContent = document.getElementById('fp-warr1').value;
+      document.getElementById('warr-panel-prod').textContent = document.getElementById('fp-warr2').value;
+      document.getElementById('warr-inv').textContent = document.getElementById('fp-warr3').value;
+    }
+
+    /* Init dates (today + 7 days) */
+    const today = new Date();
+    const valid7 = new Date(today); valid7.setDate(valid7.getDate() + 7);
+    document.getElementById('quoteDate').value = today.toISOString().split('T')[0];
+    document.getElementById('quoteValid').value = valid7.toISOString().split('T')[0];
+
+    render();
+
+    /* Wire all form inputs */
+    ['quoteNo', 'quoteDate', 'quoteValid', 'salesPerson', 'custName', 'custPhone', 'custEmail', 'siteAddr',
+      'sysKw', 'tariff',
+      'b1c', 'b1s', 'b1q', 'b2c', 'b2s', 'b2q', 'b3c', 'b3s', 'b3q', 'b4c', 'b4s', 'b4q', 'b5c', 'b5s', 'b5q',
+      'fp-warr1', 'fp-warr2', 'fp-warr3'
+    ].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.addEventListener('input', render); el.addEventListener('change', render); }
+    });
+
+    document.querySelectorAll('.cp-dc, .cp-ac, .cp-la').forEach(el => {
+      el.addEventListener('input', render);
+    });
+  </script>
+
+</body>
+
+</html>
